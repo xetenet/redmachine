@@ -456,3 +456,9 @@ RedMachine can still tell you whether tests exist that would notice a mistake in
 - [docs/CI.md](docs/CI.md): GitHub Actions, GitLab CI and a git pre-push hook.
 - [AGENTS.md](AGENTS.md) and [llms.txt](llms.txt): the same facts, for a coding agent. Site files: [redmachine.dev/llms.txt](https://redmachine.dev/llms.txt) and [redmachine.dev/llms-full.txt](https://redmachine.dev/llms-full.txt).
 - RedMachine is paid software, sold at [redmachine.dev](https://redmachine.dev). Licence and price: [above](#what-does-redmachine-cost-and-how-do-i-activate-a-key).
+
+## Contact and security
+
+- Questions and bug reports: GitHub Issues on this repository, or support@redmachine.dev.
+- Security reports: see [SECURITY.md](SECURITY.md).
+- Terms of sale and licence: https://redmachine.dev/terms/
