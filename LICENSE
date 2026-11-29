@@ -2,9 +2,10 @@ RedMachine
 Copyright (c) 2026 XETENET LLC, Oregon, USA. All rights reserved.
 
 The RedMachine program is proprietary software. It is sold and licensed under
-the terms at https://redmachine.dev/terms/. A purchase is a licence to use
-RedMachine on two machines. You may not resell, share or publish the program
-or your licence key.
+the terms at https://redmachine.dev/terms/. Each purchase comes with
+two keys, and each key works on one machine at a time. You may give one of
+your two keys to another person. You may not resell or publish the program
+or a licence key.
 
 The documentation in this repository (README.md, AGENTS.md, llms.txt and the
 files under docs/) may be copied and redistributed, in whole or in part, with
