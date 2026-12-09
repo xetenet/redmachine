@@ -301,7 +301,7 @@ RedMachine itself runs on macOS, Linux and Windows through WSL 2.
 
 ### Which AI models have driven RedMachine?
 
-Models we tried (not a support list): our own trials on 24 November 2026 with RedMachine 0.1.0 gave each model the same job with no help. Runs that finished with every changed line proven: Claude Sonnet 5.5 (cloud): 4 of 4; Claude Haiku 5.5 (cloud): 5 of 5; Claude Haiku 4.5 (cloud): 6 of 7; Qwen3.8-27B (q8_0, 65k context): 4 of 4; Qwen3.8-27B (Q4_K_M, 32k context): 3 of 4; gpt-oss-20b (q8_0, 32k context): 0 of 4; Qwen2.5-Coder-7B (Q4_K_M and q8_0, 32k context): 0 of 7; Qwen3-4B (q8_0, 32k context): 0 of 6. "Tried" does not mean "supported": one task, few runs each. Memory used and notes: [redmachine.dev/models](https://redmachine.dev/models/).
+Models we tried (not a support list): our own trials on 24 November 2026 and 8 December 2026 with RedMachine 0.1.0 gave each model the same job with no help. Runs that finished with every changed line proven: Claude Sonnet 5.5 (cloud): 4 of 4; Claude Haiku 5.5 (cloud): 5 of 5; Claude Haiku 4.5 (cloud): 6 of 7; Qwen4-35B-A3B (q8_0, 65k context): 4 of 4; Qwen3.8-27B (q8_0, 65k context): 4 of 4; Qwen3.8-27B (Q4_K_M, 32k context): 3 of 4; gpt-oss-20b (q8_0, 32k context): 0 of 4; Qwen2.5-Coder-7B (Q4_K_M and q8_0, 32k context): 0 of 7; Qwen3-4B (q8_0, 32k context): 0 of 6. "Tried" does not mean "supported": one task, few runs each. Memory used and notes: [redmachine.dev/models](https://redmachine.dev/models/).
 
 ## Which languages and systems does RedMachine work on?
 
