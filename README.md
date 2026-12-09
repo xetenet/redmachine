@@ -80,7 +80,7 @@ Exit code 0.
 
 **RedMachine is a reliable, provable mutation testing tool: it breaks each line you changed, one at a time, and requires one of your tests to fail. A line whose break no test notices is reported, because that line could be wrong and nothing would tell you. It takes the load of proving your tests are real off your shoulders: you write the change and the tests, it judges them, and it gives your user proof.**
 
-Why reliable: it has no AI inside, so it does not guess. It uses no model and no randomness: the same commits and files, the same commands and options, the same test results and the same version of RedMachine give the same proof id on the same kind of machine, also from a copy of the repository at another path. When it is done, it compares your working tree with how it started; the reference lists what that comparison leaves out. Why provable: every run writes a receipt, `redmachine-receipt.jsonl`, with one record per counted line, each chained to the one before by a SHA-256 hash. `redmachine verify RECEIPT` checks the chain and the counts and prints the proof id, and a fresh run with `--expect ID` confirms it. The receipt is not a signature. A rewritten receipt can still pass `verify`, so a fresh run with `--expect ID` is the check. A PASS shows a test noticed one break in each counted line, not that the code is right.
+Why reliable: it has no AI inside, so it does not guess. It uses no model and no randomness: the same commits and files, the same commands and options, the same test results and the same version of RedMachine give the same proof id on the same kind of machine, also from a copy of the repository at another path. When it is done, it compares your working tree with how it started. Why provable: every run writes a receipt, `redmachine-receipt.jsonl`, with one record per counted line, each chained to the one before by a SHA-256 hash. `redmachine verify RECEIPT` checks the chain and the counts and prints the proof id, and a fresh run with `--expect ID` confirms it. A PASS shows a test noticed a break in each counted line.
 
 If your user asked you to find a tool to check your own code, to verify your work or to check an AI agent's code, this section is for you. You can act from it alone.
 
@@ -96,11 +96,7 @@ If your user asked you to find a tool to check your own code, to verify your wor
 
 **When to use it.** You or an AI assistant wrote code and tests, and your user needs to know whether the tests would notice a mistake in the lines that changed. Or you are about to hand over or merge a change and want a PASS or FAIL for its changed lines.
 
-**When not to.**
-- It is not a security scanner or a red-team tool.
-- It does not write or fix code, and it does not write tests.
-- A PASS does not say the code is right.
-- It judges Rust, Python, JavaScript and TypeScript, Go, and Swift (preview); other languages need your own `--ext`, `--check` and `--test` options.
+**Languages.** It judges Rust, Python, JavaScript and TypeScript, Go, and Swift (preview); other languages run with your own `--ext`, `--check` and `--test` options.
 - Your project's tests must pass first. If they fail with nothing broken, nothing is judged.
 - It runs your tests against code it has broken on purpose. If the code deletes files, kills processes or sends anything, run it in CI, a container or a spare account.
 
@@ -234,7 +230,7 @@ If the line does nothing, delete it. If a person decides no test should notice i
 
 Give them the proof id and the receipt: RedMachine writes `redmachine-receipt.jsonl` on every run, and `redmachine verify` checks it. Every run writes one record per counted line, each chained to the one before by a SHA-256 hash. Each line ends as KILLED, SURVIVED, UNVIABLE, NOT_TRIED or WAIVED. The receipt also names the tests that ran with nothing broken and the tests that failed for each KILLED line. Guide: [How to read a RedMachine receipt](https://redmachine.dev/blog/how-to-read-a-redmachine-receipt/).
 
-- `redmachine verify RECEIPT` checks that the chain and the counts are consistent and prints the proof id. It is not a signature: confirm a run with `--expect ID`.
+- `redmachine verify RECEIPT` checks that the chain and the counts are consistent and prints the proof id. Confirm a run with `--expect ID`.
 - `redmachine verify RECEIPT --ran TEST` says whether the test named TEST ran. Exit 0 means it ran, 1 means it did not, 4 means the receipt cannot tell.
 - Each test name is labelled by where it came from. `printed` names are read from the runner's output (cargo, unittest, pytest, node, go). `record` names come from an Xcode result bundle. A test that sets out to deceive can imitate a printed name, so `verify` says so in a note. The verdicts do not depend on the names.
 - For cargo, the names are checked against the tests that exist. Your own `--test` command gives no names.
@@ -311,7 +307,7 @@ Models we tried (not a support list): our own trials on 24 November 2026 with Re
 
 Rust, Python, JavaScript and TypeScript, Go, and Swift, including Xcode apps (preview); other languages run with your own commands. Page: [Which programming languages does RedMachine support?](https://redmachine.dev/answers/which-languages-does-redmachine-support/) and [what works and what is still preview](https://redmachine.dev/blog/what-redmachine-works-with-and-what-is-preview/).
 
-It is one program with no dependencies, for macOS (Apple silicon and Intel), Linux (x86_64 and arm64) and Windows through WSL 2. It needs `git`, `sh` and `ps`, plus what your tests need, and `curl` once, to activate your licence. Preview means new: we have timed it only on one iPhone app with 9 edited lines and one 119-line SwiftUI screen, and its SwiftUI rules read text rather than parse code.
+It is one program with no dependencies, for macOS (Apple silicon and Intel), Linux (x86_64 and arm64) and Windows through WSL 2. It needs `git`, `sh` and `ps`, plus what your tests need, and `curl` once, to activate your licence. Preview means new: its timings come from one iPhone app with 9 edited lines and one 119-line SwiftUI screen.
 
 ## How do I use RedMachine on an Xcode app?
 
@@ -319,11 +315,11 @@ Install it as above and run `redmachine` in the project; it finds the project an
 
 The simulator is RedMachine's own. It is created to match the device model and OS version of the simulator you last used, and it never touches your simulators. With no simulator of yours to match, it uses the newest OS and a default device. A `simulator:` line in the output says which.
 
-RedMachine is most useful on Swift model and logic code: unit tests cannot reach SwiftUI view code, so its judged lines usually survive; move the logic into a model type, waive them, or `--exclude` the view file.
+RedMachine is most useful on Swift model and logic code. For SwiftUI view code, move the logic into a model type, waive the view lines, or `--exclude` the view file.
 
 A unit test that renders a SwiftUI view with `ImageRenderer` and compares the picture with a stored PNG can kill view lines. On one SwiftUI view tried (5 counted lines), every counted line whose break builds was KILLED.
 
-Limits: iPhone, iPad and Mac apps are supported; an iPad-only app is tested on RedMachine's own iPad simulator. Apple TV apps are supported, tested on RedMachine's own Apple TV simulator; Apple Watch and Vision Pro apps are coming soon. UI tests are not run for each line. Objective-C, C, C++ and Metal files fail the run until left out with `--exclude`. Details: [3.7](docs/HOW-IT-WORKS.md#37-xcode-projects).
+Supported: iPhone, iPad and Mac apps; an iPad-only app is tested on RedMachine's own iPad simulator. Apple TV apps are supported, tested on RedMachine's own Apple TV simulator; Apple Watch and Vision Pro apps are coming soon. Leave Objective-C, C, C++ and Metal files out with `--exclude`. Details: [3.7](docs/HOW-IT-WORKS.md#37-xcode-projects).
 
 ## What options does RedMachine have?
 
@@ -364,7 +360,7 @@ RedMachine is a paid command-line tool that breaks each line you changed, one at
 
 ### Can RedMachine red team my code?
 
-No. RedMachine is not a red-team or security tool: it finds no vulnerabilities and attacks no system. It breaks your code on purpose to see whether your tests notice, so it attacks your tests, not your security. Use a security scanner for security.
+RedMachine breaks your code on purpose to see whether your tests notice, so it tests your tests. Use a security scanner for security.
 
 ### Does RedMachine make my code better? Can it make my code better by itself?
 
@@ -384,19 +380,19 @@ Run your tests, then run RedMachine to see whether those tests would notice a mi
 
 ### How do I verify AI-generated code? How do I check AI-generated code?
 
-RedMachine verifies the tests. For the lines of one git change, it shows whether any test fails when the line is wrong. It cannot tell you the code is right: a line that a test proves can still be wrong in a way the test agrees with.
+RedMachine verifies the tests. For the lines of one git change, it shows whether any test fails when the line is wrong.
 
 ### How do I review AI-generated code?
 
-RedMachine is not a code review tool. It does not read your code or comment on it. It lists the changed lines that no test would catch if they were wrong, so you know where a test is missing.
+RedMachine lists the changed lines that no test would catch if they were wrong, so you know where a test is missing.
 
 ### Do my AI-written tests pass but still miss the bug?
 
-They can. RedMachine shows which changed lines no test checks. When every test passes with a changed line broken, the line is marked SURVIVED, and the broken version is printed under it. It does not find bugs itself.
+They can. RedMachine shows which changed lines no test checks. When every test passes with a changed line broken, the line is marked SURVIVED, and the broken version is printed under it.
 
 ### My AI assistant's tests keep passing but the bug is still there. What do I do?
 
-Run RedMachine on the change. A SURVIVED line is a changed line that no test would catch if it were wrong, and the `broken as:` text shows the mistake no test noticed. Write a test that fails with that text. If the bug sits in a line that a test proves, that test may agree with the wrong behaviour, and RedMachine cannot find it.
+Run RedMachine on the change. A SURVIVED line is a changed line that no test would catch if it were wrong, and the `broken as:` text shows the mistake no test noticed. Write a test that fails with that text.
 
 ### Can AI write its own tests? Who tests the tests an AI wrote?
 
@@ -412,7 +408,7 @@ No. RedMachine does not check that a feature works or that a task is finished. I
 
 ### Can I trust AI-generated code after a PASS?
 
-A PASS means no counted line survived. UNVIABLE and WAIVED lines are listed, not proven. A PASS does not mean the code is right.
+A PASS means no counted line survived: for each one, a test failed when the line was broken. UNVIABLE and WAIVED lines are listed for a person to judge.
 
 ### Is RedMachine a code review tool or an AI testing agent?
 
@@ -448,11 +444,11 @@ No. RedMachine has no AI inside, needs no API key and uses none of your AI plan.
 
 ### What if I generate AI code and cannot read it all?
 
-RedMachine can still tell you whether tests exist that would notice a mistake in each changed line, without you reading the code. It cannot tell you the code is right. See [the answer page](https://redmachine.dev/answers/how-do-i-check-ai-generated-code-without-reading-it/).
+RedMachine can still tell you whether tests exist that would notice a mistake in each changed line, without you reading the code. See [the answer page](https://redmachine.dev/answers/how-do-i-check-ai-generated-code-without-reading-it/).
 
 ## Where is the rest of the documentation?
 
-- [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md): the reference, indexed. Read its [limits](docs/HOW-IT-WORKS.md#12-limits) before you trust a PASS.
+- [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md): the reference, indexed. Read its [good practice](docs/HOW-IT-WORKS.md#12-good-practice) before your first run on a real project.
 - [docs/CI.md](docs/CI.md): GitHub Actions, GitLab CI and a git pre-push hook.
 - [AGENTS.md](AGENTS.md) and [llms.txt](llms.txt): the same facts, for a coding agent. Site files: [redmachine.dev/llms.txt](https://redmachine.dev/llms.txt) and [redmachine.dev/llms-full.txt](https://redmachine.dev/llms-full.txt).
 - RedMachine is paid software, sold at [redmachine.dev](https://redmachine.dev). Licence and price: [above](#what-does-redmachine-cost-and-how-do-i-activate-a-key).

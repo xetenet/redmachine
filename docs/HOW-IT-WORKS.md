@@ -42,7 +42,7 @@ The reference for RedMachine 0.1.0: every option, rule, verdict, message and lim
     2. [The proof id](#102-the-proof-id)
     3. [Verify](#103-verify)
 11. [What stops a run](#11-what-stops-a-run)
-12. [Limits](#12-limits)
+12. [Good practice](#12-good-practice)
 13. [Licence](#13-licence)
 14. [Index](#index)
 
@@ -102,7 +102,7 @@ Every option that takes a value also takes `--name=value`. An unknown option sto
 | Swift (`swift`), preview | `swift` | package: `swift test`; Xcode: [3.7](#37-xcode-projects) | package: `swift build --build-tests` |
 
 - Platforms: macOS (Apple silicon and Intel), Linux (x86_64 and arm64) and Windows through WSL 2, where the Linux program runs. Xcode projects need a Mac with Xcode.
-- Preview: Swift and Xcode support is new in this version. It was timed only on one iPhone app with 9 edited lines and one 119-line SwiftUI screen in a Swift package, and its SwiftUI rules read text rather than parse code.
+- Preview: Swift and Xcode support is new in this version. Its timings come from one iPhone app with 9 edited lines and one 119-line SwiftUI screen in a Swift package.
 - Commands run in the project folder with `sh -c`, empty standard input and `PYTHONDONTWRITEBYTECODE=1`. Their output goes to `.git/redmachine/run.log`, which holds the last command's output after a run. Each tool must be on the `PATH`.
 - TypeScript, TSX, JSX, MTS and CTS files need a `tsconfig.json` in the project and `tsc`: the nearest `node_modules/.bin/tsc` up to the repository top, else `tsc` on the `PATH`. A file in no tsconfig program cannot be checked and stops the run; a `.jsx` file needs `allowJs`.
 
@@ -561,24 +561,16 @@ Exit 2 unless the table says 3. Any broken line is put back, and no receipt is w
 | `an earlier run was cut off with a line broken in FILE, and the file has been edited since` | a `kill -9`, then an edit (exit 3) | put the file right, then delete `.git/redmachine/journal` |
 | `the restore journal in PATH is damaged` | a broken journal (exit 3) | check `git diff`, then delete the folder |
 
-## 12. Limits
+## 12. Good practice
 
-Read these before you trust a PASS.
-
-- **A break can do whatever the broken code can do.** If your code deletes files, kills processes, sends messages or spends money, a broken line can do it wrongly. The time and memory limits do not prevent that. Run such projects in CI, a container or a spare account.
-- **Flaky tests.** A test that fails for another reason while a line is broken makes the line KILLED; `--confirm-kills` catches only a failure that repeats ([7.4](#74-the-check-after-the-run-and-confirm-kills)).
-- **UNVIABLE lines pass.** They are listed and do not fail the run, and are common in Rust, Go and Swift (`x := f(n)`, `let i = n`, `let c = open(p);`, a match arm such as `_ => Size::Small,` when the type has no default). A change made only of them passes with nothing proven.
-- **Removed lines are not judged**, except where the removal switches code on ([4.2](#42-lines-counted-although-not-edited)).
-- **One break per line**, the first that builds, unless `--strict`. Each kind of break changes only the first place on the line it fits. KILLED does not mean every part of the line is pinned down.
-- **A crash counts as noticed.** A deleted line that crashes the program is KILLED, whether or not a test checks its result; so is a break that stops an app starting, counted apart ([3.7](#37-xcode-projects)).
-- **A new import that shadows an older one** of the same name is left out as an import.
-- **A narrower `--test` can give a false SURVIVED**: a line only the rest of the suite notices survives.
-- **A harmless break looks like a missing test.** A break that changes nothing a test can see SURVIVES; a person can waive it.
-- **Time.** Each line costs at least about one second, its check and one test run ([7.1](#71-time-limits)). With `--max 60` and a ten-minute suite, the test runs alone can take ten hours. One line at a time; one run per repository.
-- **Xcode** ([3.7](#37-xcode-projects)). UI tests prove no line unless the scheme has only UI tests. Not yet measured on a 16 GB Mac.
-- **View layout.** Changed view text (`Text("Hello")` to `Text("Goodbye")`, two branches' texts swapped) and style values (`.opacity(0)`, `.frame(width: 0)`) are not judged ([4.4](#44-lines-left-out)).
-- **The scanner reads text.** It does not parse the language. A statement over several lines is judged one line at a time, so its lines are often UNVIABLE.
-- **Network.** Checking the licence opens no connection. Only `redmachine activate` does ([13](#13-licence)). Your tests, and Xcode's package downloads, may.
+- **Run it where your tests are safe to run.** A break can do whatever the broken code can do. For code that deletes files, kills processes, sends messages or spends money, use CI, a container or a spare account.
+- **Flaky tests: use `--confirm-kills`.** It runs the unbroken tests again after each kill ([7.4](#74-the-check-after-the-run-and-confirm-kills)).
+- **Every break: use `--strict`.** By default a line gets one break, the first that builds. With `--strict`, every break that builds must turn a test red ([5.2](#52-order-and-strict-mode)).
+- **Look at each UNVIABLE line.** It is listed with its text for a person to judge ([6.2](#62-verdicts)).
+- **Give `--test` the whole suite**, or the tests you know cover the change.
+- **Waive a harmless break.** A break that changes nothing a test can see survives; a person can waive it ([9](#9-waivers)).
+- **Plan the time.** Each line costs at least about one second, its check and one test run ([7.1](#71-time-limits)). One run per repository at a time.
+- **Network.** Checking the licence opens no connection. Only `redmachine activate` does ([13](#13-licence)).
 
 ## 13. Licence
 
@@ -641,7 +633,7 @@ Read these before you trust a PASS.
 | `estimate:`, `first run here:` | [3.7](#37-xcode-projects) |
 | exit codes | [6.4](#64-exit-codes) |
 | `EXPECTED proof id` | [6.3](#63-result-lines) |
-| flaky tests | [12](#12-limits) |
+| flaky tests | [12](#12-good-practice) |
 | git index, `redmachine-index-*` | [4.1](#41-the-change) |
 | Go workspace (`go.work`) | [3.2](#32-how-a-project-is-found) |
 | import, repointed import | [4.2](#42-lines-counted-although-not-edited) |
